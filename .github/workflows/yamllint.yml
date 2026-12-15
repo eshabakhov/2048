@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Eset
+# SPDX-License-Identifier: MIT
+---
+name: yamllint
+'on':
+  push:
+    paths:
+      - '**/*.yml'
+      - '**/*.yaml'
+      - '.yamllint'
+  pull_request:
+    paths:
+      - '**/*.yml'
+      - '**/*.yaml'
+      - '.yamllint'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yamllint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ibiqlik/action-yamllint@v3

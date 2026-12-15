@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Eset
+# SPDX-License-Identifier: MIT
+---
+name: mvn
+'on':
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mvn-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mvn:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: '**/pom.xml'
+      - name: Verify
+        run: ./mvnw --no-transfer-progress --errors --batch-mode clean verify
+      - name: Upload game archive
+        uses: actions/upload-artifact@v7
+        with:
+          name: '2048'
+          path: browser/target/2048.zip
+          if-no-files-found: error

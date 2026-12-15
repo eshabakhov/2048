@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: 2026 Eset
+# SPDX-License-Identifier: MIT
+---
+name: xcop
+'on':
+  push:
+    paths:
+      - '**/*.xml'
+      - '.github/workflows/xcop.yml'
+  pull_request:
+    paths:
+      - '**/*.xml'
+      - '.github/workflows/xcop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xcop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: g4s8/xcop-action@v1.3
+        with:
+          license: LICENSE
+          files: |
+            ./pom.xml
+            ./game/pom.xml
+            ./browser/pom.xml
