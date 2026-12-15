@@ -8,6 +8,7 @@ import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
 import java.util.Collections;
 import java.util.Random;
+import org.teavm.jso.dom.html.HTMLDocument;
 
 /**
  * Starts the game in the HTML canvas. TeaVM invokes Web.main on page load.
@@ -32,10 +33,19 @@ public final class Web implements Runnable {
 
     @Override
     public void run() {
-        new WebApplication(
-            new Board(new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin()),
-            this.config
+        final HTMLDocument document = HTMLDocument.current();
+        final Board board = new Board(
+            new Session(
+                new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin(),
+                0L,
+                (score, best) -> {
+                    document.getElementById("score").setTextContent(Long.toString(score));
+                    document.getElementById("best").setTextContent(Long.toString(best));
+                }
+            )
         );
+        new WebApplication(board, this.config);
+        document.getElementById("restart").addEventListener("click", event -> board.run());
     }
 
     /**

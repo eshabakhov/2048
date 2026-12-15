@@ -3,27 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#21332d">
   <title>2048</title>
   <style>
     * { box-sizing: border-box }
     body { margin: 0; min-height: 100svh; display: grid; place-items: center;
-      background: #f5f2e9; color: #212e2b; font-family: "DM Sans", system-ui, sans-serif }
-    main { width: min(88vw, 65svh, 560px); padding: 18px 0 }
-    h1 { margin: 0 0 .15em; font: bold clamp(36px, 8svh, 80px)/1 Georgia, serif; letter-spacing: -.06em }
-    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #212e2b;
-      border-radius: 12px; touch-action: none; user-select: none; cursor: crosshair }
-    p { margin: .85em 0 0; font-size: .95rem }
+      background: #f5f2e9; color: #21332d; font-family: "DM Sans", system-ui, sans-serif }
+    main { width: min(92vw, 560px); padding: 20px 0; display: grid; gap: 20px }
+    header { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+    h1 { margin: 0; font: bold 88px/.9 Georgia, serif; letter-spacing: -.07em }
+    .intro { align-self: center; margin: 0; max-width: 180px; line-height: 1.5 }
+    .scores { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+    .score { border-top: 1px solid #c9cdbf; padding: 10px 0 0 }
+    .score label { display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase }
+    output { display: block; font-weight: 650; font-size: clamp(20px, 5vw, 30px);
+      font-variant-numeric: tabular-nums; overflow-wrap: anywhere }
+    button { grid-column: 1 / -1; min-height: 44px; border: 0; border-radius: 6px;
+      padding: 12px 20px; background: #21332d; color: #f5f2e9; font-size: 15px; font-weight: 600;
+      cursor: pointer; font-family: inherit }
+    button:hover { background: #365044 }
+    button:focus-visible, canvas:focus-visible { outline: 3px solid #cc7a39; outline-offset: 4px }
+    .hint { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.5; color: #58665b }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #21332d;
+      border-radius: 10px; touch-action: none; user-select: none }
+    @media (min-aspect-ratio: 6/5) and (min-width: 600px) {
+      main { width: min(94vw, calc((100svh - 40px) * 1.6), 1000px);
+        grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr); gap: 28px;
+        align-items: center }
+      header { grid-template-columns: 1fr; gap: clamp(12px, 3svh, 24px) }
+      h1 { font-size: clamp(60px, 12svh, 112px) }
+      .intro { max-width: 220px }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>2048</h1>
-    <canvas id="board" width="640" height="640" aria-label="Interactive game board" aria-describedby="hint"></canvas>
-    <p id="hint">Use arrow keys, WASD, or swipe the board to move tiles.</p>
+    <header>
+      <h1>2048</h1>
+      <p class="intro">Join the numbers.<br>Reach 2048.</p>
+      <div class="scores">
+        <div class="score"><label for="score">Score</label><output id="score" aria-live="polite">0</output></div>
+        <div class="score"><label for="best">Best</label><output id="best" aria-live="polite">0</output></div>
+      </div>
+      <button id="restart" type="button">New game</button>
+      <p class="hint" id="hint">Use arrow keys or WASD.<br>Swipe on touchscreens.</p>
+    </header>
+    <canvas id="board" width="640" height="640" tabindex="0" aria-label="2048 game board" aria-describedby="hint"></canvas>
   </main>
   <script src="app.js"></script>
   <script>
     document.querySelector("canvas").oncontextmenu = event => event.preventDefault();
+    document.querySelector("button").addEventListener("mousedown", event => event.stopPropagation());
     // Keep the live game when the browser puts this page in its back/forward cache.
     window.addEventListener("pagehide", event => {
       if (event.persisted) {

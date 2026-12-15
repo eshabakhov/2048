@@ -18,17 +18,17 @@ import java.util.List;
  *
  * @since 0.1
  */
-final class Board implements ApplicationListener {
+final class Board implements ApplicationListener, Runnable {
 
     /**
      * Current immutable game snapshot.
      */
-    private Play play;
+    private final Match match;
 
     /**
      * Input state for the current screen.
      */
-    private Controls controls;
+    private final Controls controls;
 
     /**
      * Graphics resources for the current context.
@@ -38,22 +38,22 @@ final class Board implements ApplicationListener {
     /**
      * Encapsulates a game prepared for interaction.
      *
-     * @param play Initial game
+     * @param match Initial session
      */
-    Board(final Play play) {
-        this.play = play;
+    Board(final Match match) {
+        this.match = match;
+        this.controls = new Controls(match, 24);
     }
 
     @Override
     public void create() {
-        this.controls = new Controls(direction -> this.play = this.play.move(direction), 24);
         Gdx.input.setInputProcessor(this.controls);
         for (final int key : List.of(
             Input.Keys.LEFT, Input.Keys.RIGHT, Input.Keys.UP, Input.Keys.DOWN
         )) {
             Gdx.input.setCatchKey(key, true);
         }
-        this.canvas = new Surface(new ShapeRenderer(), new SpriteBatch(), new BitmapFont());
+        this.canvas = new Surface(new ShapeRenderer(), new SpriteBatch(), new BitmapFont(true));
     }
 
     @Override
@@ -64,7 +64,7 @@ final class Board implements ApplicationListener {
     @Override
     public void render() {
         ScreenUtils.clear(0.13f, 0.18f, 0.17f, 1f);
-        this.play.display(this.canvas);
+        this.match.display(this.canvas);
     }
 
     @Override
@@ -80,5 +80,11 @@ final class Board implements ApplicationListener {
     @Override
     public void dispose() {
         this.canvas.dispose();
+    }
+
+    @Override
+    public void run() {
+        this.controls.run();
+        this.match.run();
     }
 }
