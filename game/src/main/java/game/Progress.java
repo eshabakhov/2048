@@ -40,10 +40,35 @@ final class Progress implements Lifecycle {
      * @param messages Transition destination
      */
     Progress(final BiConsumer<State, Long> messages) {
+        this(messages, State.ACTIVE, false, 0L);
+    }
+
+    /**
+     * Restores a previously announced phase.
+     *
+     * @param messages Transition destination
+     * @param phase Saved phase
+     * @param reached Saved victory flag
+     * @param score Saved score
+     */
+    Progress(
+        final BiConsumer<State, Long> messages, final State phase,
+        final boolean reached, final long score
+    ) {
         this.messages = messages;
-        this.phase = State.ACTIVE;
-        this.acknowledged = false;
-        this.score = 0L;
+        this.phase = phase;
+        this.acknowledged = reached;
+        this.score = score;
+    }
+
+    @Override
+    public State phase() {
+        return this.phase;
+    }
+
+    @Override
+    public boolean reached() {
+        return this.acknowledged;
     }
 
     @Override

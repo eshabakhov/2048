@@ -7,6 +7,11 @@
 for future publication on Yandex Games. Move tiles with arrow keys, WASD,
 or swipes on the board.
 
+Progress and the best score are saved locally in the browser after each move
+and restart. Reloading restores the board, scores, and victory state. Restarting
+keeps the best score. Missing, invalid, or unsupported saves start a fresh game;
+if browser storage is unavailable or full, play can continue without saving.
+
 Install JDK 21, then build and verify the game:
 
 ```sh

@@ -6,10 +6,11 @@ package game;
 
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * A session with a best result, for example new Session(play, 0L, scores).
- * Restart retains the best result for the lifetime of this session.
+ * Restart retains the best result, and completed positions can be saved.
  *
  * @since 0.1
  */
@@ -21,7 +22,7 @@ final class Session implements Match {
     private Play play;
 
     /**
-     * Highest score in this session.
+     * Highest score across restored and current games.
      */
     private long best;
 
@@ -34,6 +35,11 @@ final class Session implements Match {
      * Victory and loss transitions.
      */
     private final Lifecycle progress;
+
+    /**
+     * Completed snapshot destination.
+     */
+    private final Consumer<Snapshot> saves;
 
     /**
      * Encapsulates a position, best result and score destination.
@@ -58,10 +64,27 @@ final class Session implements Match {
         final Play play, final long best,
         final BiConsumer<Long, Long> totals, final Lifecycle progress
     ) {
+        this(play, best, totals, progress, snapshot -> { });
+    }
+
+    /**
+     * Encapsulates a session and its persistence destination.
+     *
+     * @param play Initial position
+     * @param best Previous best score
+     * @param totals Score destination
+     * @param progress Victory and loss transitions
+     * @param saves Snapshot destination
+     */
+    Session(
+        final Play play, final long best, final BiConsumer<Long, Long> totals,
+        final Lifecycle progress, final Consumer<Snapshot> saves
+    ) {
         this.play = play;
         this.best = best;
         this.totals = totals;
         this.progress = progress;
+        this.saves = saves;
     }
 
     @Override
@@ -75,6 +98,7 @@ final class Session implements Match {
                     this.progress.accept(tiles, score);
                 }
             );
+            this.save();
         }
     }
 
@@ -83,6 +107,7 @@ final class Session implements Match {
         this.play = this.play.begin();
         this.totals.accept(0L, this.best);
         this.progress.run();
+        this.save();
     }
 
     @Override
@@ -94,5 +119,20 @@ final class Session implements Match {
     public void resume() {
         this.progress.resume();
         this.play.display(this.progress);
+        this.save();
+    }
+
+    // @checkstyle NoJavadocForPrivateMethods (4 lines)
+    /**
+     * Saves the complete current position.
+     */
+    private void save() {
+        this.play.display(
+            (tiles, score) -> this.saves.accept(
+                new Snapshot(
+                    tiles, score, this.best, this.progress.phase(), this.progress.reached()
+                )
+            )
+        );
     }
 }
