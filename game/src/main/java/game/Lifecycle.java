@@ -25,4 +25,18 @@ interface Lifecycle extends BiConsumer<List<Integer>, Long>, Runnable {
      * @return Whether gameplay may proceed
      */
     boolean permits();
+
+    /**
+     * Current message state.
+     *
+     * @return Session phase
+     */
+    State phase();
+
+    /**
+     * Whether victory has been reached in this game.
+     *
+     * @return Victory flag
+     */
+    boolean reached();
 }

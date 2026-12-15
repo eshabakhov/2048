@@ -8,6 +8,8 @@ import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
 import java.util.Collections;
 import java.util.Random;
+import java.util.function.BiConsumer;
+import org.teavm.jso.browser.Storage;
 import org.teavm.jso.dom.html.HTMLDocument;
 
 /**
@@ -34,14 +36,25 @@ public final class Web implements Runnable {
     @Override
     public void run() {
         final HTMLDocument document = HTMLDocument.current();
-        final Match match = new Session(
-            new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin(),
-            0L,
-            (score, best) -> {
-                document.getElementById("score").setTextContent(Long.toString(score));
-                document.getElementById("best").setTextContent(Long.toString(best));
-            },
-            new Progress(new Notice(document))
+        final Save saves = new Save(
+            () -> Storage.getLocalStorage().getItem("2048.progress"),
+            text -> Storage.getLocalStorage().setItem("2048.progress", text)
+        );
+        final BiConsumer<Long, Long> totals = (score, best) -> {
+            document.getElementById("score").setTextContent(Long.toString(score));
+            document.getElementById("best").setTextContent(Long.toString(best));
+        };
+        final Match match = saves.get().map(
+            snapshot -> snapshot.restore(new Random()::nextInt, totals, new Notice(document), saves)
+        ).orElseGet(
+            () -> {
+                final Match fresh = new Session(
+                    new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt),
+                    0L, totals, new Progress(new Notice(document)), saves
+                );
+                fresh.run();
+                return fresh;
+            }
         );
         final Board board = new Board(match);
         new WebApplication(board, this.config);
