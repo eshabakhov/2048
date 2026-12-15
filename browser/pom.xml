@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.github.eshabakhov</groupId>
+    <artifactId>game-2048</artifactId>
+    <version>0.1.0</version>
+  </parent>
+  <artifactId>browser</artifactId>
+  <dependencies>
+    <dependency>
+      <groupId>com.github.eshabakhov</groupId>
+      <artifactId>game</artifactId>
+      <version>${project.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.xpenatan.gdx-teavm</groupId>
+      <artifactId>backend-web</artifactId>
+      <version>1.6.2</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.xpenatan.gdx-teavm</groupId>
+      <artifactId>backend-shared</artifactId>
+      <version>1.6.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.teavm</groupId>
+      <artifactId>teavm-core</artifactId>
+      <version>0.15.0</version>
+    </dependency>
+  </dependencies>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.2.0</version>
+        <executions>
+          <execution>
+            <id>browser-archive</id>
+            <phase>package</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <property name="stage" location="${project.build.directory}/browser"/>
+                <delete dir="${stage}"/>
+                <java fork="true" failonerror="true" classname="distribution.Browser">
+                  <classpath refid="maven.runtime.classpath"/>
+                  <arg value="${stage}"/>
+                </java>
+                <zip destfile="${game.archive}" duplicate="fail">
+                  <fileset dir="${stage}/webapp" excludes="WEB-INF/**"/>
+                  <fileset dir="${project.build.outputDirectory}/web"/>
+                </zip>
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <id>verify-archive</id>
+            <phase>verify</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <fail message="The archive must contain a single index.html at its root">
+                  <condition>
+                    <not>
+                      <and>
+                        <resourcecount count="1">
+                          <zipfileset src="${game.archive}" includes="index.html"/>
+                        </resourcecount>
+                        <resourcecount count="1">
+                          <zipfileset src="${game.archive}" includes="**/index.html"/>
+                        </resourcecount>
+                      </and>
+                    </not>
+                  </condition>
+                </fail>
+                <fail message="The archive is missing the compiled browser game">
+                  <condition>
+                    <resourcecount count="0">
+                      <restrict>
+                        <zipfileset src="${game.archive}" includes="app.js"/>
+                        <size size="0" when="greater"/>
+                      </restrict>
+                    </resourcecount>
+                  </condition>
+                </fail>
+                <fail message="An archive path contains whitespace or Cyrillic characters">
+                  <condition>
+                    <resourcecount count="0" when="greater">
+                      <restrict>
+                        <zipfileset src="${game.archive}"/>
+                        <name regex="[\s\p{IsCyrillic}]"/>
+                      </restrict>
+                    </resourcecount>
+                  </condition>
+                </fail>
+                <fail message="The uncompressed archive exceeds 100 MB">
+                  <condition>
+                    <length length="100000000" when="greater">
+                      <zipfileset src="${game.archive}"/>
+                    </length>
+                  </condition>
+                </fail>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

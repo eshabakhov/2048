@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2048</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center;
+      background: #f5f2e9; color: #212e2b; font-family: "DM Sans", system-ui, sans-serif }
+    main { width: min(88vw, 65svh, 560px); padding: 18px 0 }
+    h1 { margin: 0 0 .15em; font: bold clamp(36px, 8svh, 80px)/1 Georgia, serif; letter-spacing: -.06em }
+    canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #212e2b;
+      border-radius: 12px; touch-action: none; user-select: none; cursor: crosshair }
+    p { margin: .85em 0 0; font-size: .95rem }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>2048</h1>
+    <canvas id="board" width="640" height="640" aria-label="Interactive game board" aria-describedby="hint"></canvas>
+    <p id="hint">Click or tap the board to move the marker.</p>
+  </main>
+  <script src="app.js"></script>
+  <script>
+    document.querySelector("canvas").oncontextmenu = event => event.preventDefault();
+    // Keep the live game when the browser puts this page in its back/forward cache.
+    window.addEventListener("pagehide", event => {
+      if (event.persisted) {
+        event.stopImmediatePropagation();
+      } else {
+        // WebKit can deliver visibilitychange after libGDX has disposed the screen.
+        document.addEventListener("visibilitychange", change => change.stopImmediatePropagation(),
+          { capture: true, once: true });
+      }
+    });
+    window.addEventListener("load", () => main([]));
+  </script>
+</body>
+</html>
