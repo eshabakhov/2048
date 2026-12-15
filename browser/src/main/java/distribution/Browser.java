@@ -40,10 +40,6 @@ public final class Browser implements Runnable {
         new Browser(new File(arguments[0])).run();
     }
 
-    // @checkstyle NoJavadocForOverriddenMethods disable
-    /**
-     * Builds the configured browser distribution.
-     */
     @Override
     public void run() {
         new TeaBuilder(new WebBackend().setGenerateIndexHtml(false))
@@ -54,4 +50,3 @@ public final class Browser implements Runnable {
             .build(this.destination);
     }
 }
-// @checkstyle NoJavadocForOverriddenMethods enable

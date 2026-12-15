@@ -28,15 +28,10 @@ public final class Web implements Runnable {
         this.config = config;
     }
 
-    // @checkstyle NoJavadocForOverriddenMethods disable
-    /**
-     * Starts the libGDX lifecycle in the configured canvas.
-     */
     @Override
     public void run() {
         new WebApplication(new Board(), this.config);
     }
-    // @checkstyle NoJavadocForOverriddenMethods enable
 
     /**
      * Starts libGDX with the same logical resolution on desktop and mobile.

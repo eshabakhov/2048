@@ -34,15 +34,6 @@ final class Position implements Point {
         this.row = row;
     }
 
-    // @checkstyle NoJavadocForOverriddenMethods disable
-    /**
-     * Confines the point while preserving this position.
-     *
-     * @param width Board width
-     * @param height Board height
-     * @param margin Required inset
-     * @return Confined point
-     */
     @Override
     public Point confine(final int width, final int height, final int margin) {
         return new Position(
@@ -51,14 +42,8 @@ final class Position implements Point {
         );
     }
 
-    /**
-     * Places a drawing operation without exposing coordinate accessors.
-     *
-     * @param canvas Drawing operation
-     */
     @Override
     public void draw(final BiConsumer<Integer, Integer> canvas) {
         canvas.accept(this.column, this.row);
     }
 }
-// @checkstyle NoJavadocForOverriddenMethods enable

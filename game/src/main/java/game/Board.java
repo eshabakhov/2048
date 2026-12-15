@@ -32,29 +32,16 @@ final class Board implements ApplicationListener {
      */
     private ShapeRenderer shapes;
 
-    // @checkstyle NoJavadocForOverriddenMethods disable
-    /**
-     * Allocates drawing resources after the graphics context becomes available.
-     */
     @Override
     public void create() {
         this.shapes = new ShapeRenderer();
     }
 
-    /**
-     * Aligns the drawing axes with the pointer's top-left origin.
-     *
-     * @param width Board width
-     * @param height Board height
-     */
     @Override
     public void resize(final int width, final int height) {
         this.shapes.setProjectionMatrix(new Matrix4().setToOrtho(0, width, height, 0, 0, 1));
     }
 
-    /**
-     * Samples mouse or touch input and paints the current frame.
-     */
     @Override
     public void render() {
         final int width = Gdx.graphics.getWidth();
@@ -79,28 +66,18 @@ final class Board implements ApplicationListener {
         this.shapes.end();
     }
 
-    /**
-     * Keeps the current board position while the browser suspends the game.
-     */
     @Override
     @SuppressWarnings("PMD.UncommentedEmptyMethodBody")
     public void pause() {
     }
 
-    /**
-     * Continues from the retained board position.
-     */
     @Override
     @SuppressWarnings("PMD.UncommentedEmptyMethodBody")
     public void resume() {
     }
 
-    /**
-     * Releases graphics resources when the application closes.
-     */
     @Override
     public void dispose() {
         this.shapes.dispose();
     }
 }
-// @checkstyle NoJavadocForOverriddenMethods enable
