@@ -26,6 +26,15 @@
     .hint { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.5; color: #58665b }
     canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #21332d;
       border-radius: 10px; touch-action: none; user-select: none }
+    .overlay { position: fixed; inset: 0; z-index: 10; padding: 20px; display: grid;
+      place-items: center; background: #14231dbb; backdrop-filter: blur(5px) }
+    .overlay[hidden] { display: none }
+    .result-card { width: min(100%, 400px); padding: 32px; border-radius: 12px;
+      background: #f5f2e9; box-shadow: 0 16px 70px #14231d55; text-align: center }
+    .result-card h2 { margin: 0; font: bold 36px/1.1 Georgia, serif }
+    .result-card p { margin: 20px 0 28px; font-size: 20px; font-variant-numeric: tabular-nums }
+    .result-actions { display: grid; gap: 12px }
+    .result-actions #again { background: #dce1d4; color: #21332d }
     @media (min-aspect-ratio: 6/5) and (min-width: 600px) {
       main { width: min(94vw, calc((100svh - 40px) * 1.6), 1000px);
         grid-template-columns: minmax(160px, .7fr) minmax(0, 1.3fr); gap: 28px;
@@ -37,7 +46,7 @@
   </style>
 </head>
 <body>
-  <main>
+  <main id="game">
     <header>
       <h1>2048</h1>
       <p class="intro">Join the numbers.<br>Reach 2048.</p>
@@ -50,10 +59,31 @@
     </header>
     <canvas id="board" width="640" height="640" tabindex="0" aria-label="2048 game board" aria-describedby="hint"></canvas>
   </main>
+  <section id="result" class="overlay" role="dialog" aria-modal="true" aria-labelledby="message" aria-describedby="final" hidden>
+    <div class="result-card">
+      <h2 id="message">Game over</h2>
+      <p id="final"></p>
+      <div class="result-actions">
+        <button id="continue" type="button">Continue playing</button>
+        <button id="again" type="button">New game</button>
+      </div>
+    </div>
+  </section>
   <script src="app.js"></script>
   <script>
     document.querySelector("canvas").oncontextmenu = event => event.preventDefault();
-    document.querySelector("button").addEventListener("mousedown", event => event.stopPropagation());
+    document.querySelectorAll("button").forEach(button => {
+      button.addEventListener("mousedown", event => event.stopPropagation());
+    });
+    document.querySelector("#result").addEventListener("keydown", event => {
+      if (event.key === "Tab") {
+        const buttons = [...event.currentTarget.querySelectorAll("button")].filter(button => !button.hidden);
+        const index = buttons.indexOf(document.activeElement);
+        const offset = event.shiftKey ? -1 : 1;
+        event.preventDefault();
+        buttons[(index + offset + buttons.length) % buttons.length].focus();
+      }
+    });
     // Keep the live game when the browser puts this page in its back/forward cache.
     window.addEventListener("pagehide", event => {
       if (event.persisted) {

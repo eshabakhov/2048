@@ -34,18 +34,25 @@ public final class Web implements Runnable {
     @Override
     public void run() {
         final HTMLDocument document = HTMLDocument.current();
-        final Board board = new Board(
-            new Session(
-                new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin(),
-                0L,
-                (score, best) -> {
-                    document.getElementById("score").setTextContent(Long.toString(score));
-                    document.getElementById("best").setTextContent(Long.toString(best));
-                }
-            )
+        final Match match = new Session(
+            new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin(),
+            0L,
+            (score, best) -> {
+                document.getElementById("score").setTextContent(Long.toString(score));
+                document.getElementById("best").setTextContent(Long.toString(best));
+            },
+            new Progress(new Notice(document))
         );
+        final Board board = new Board(match);
         new WebApplication(board, this.config);
         document.getElementById("restart").addEventListener("click", event -> board.run());
+        document.getElementById("again").addEventListener("click", event -> board.run());
+        document.getElementById("continue").addEventListener(
+            "click", event -> {
+                board.resume();
+                match.resume();
+            }
+        );
     }
 
     /**

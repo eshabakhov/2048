@@ -21,4 +21,9 @@ interface Match extends Consumer<Direction>, Runnable {
      * @param screen Board destination
      */
     void display(BiConsumer<List<Integer>, Long> screen);
+
+    /**
+     * Continues after acknowledging victory without changing the board.
+     */
+    void resume();
 }
