@@ -4,8 +4,8 @@
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **2048** is a browser game foundation built with Java, libGDX, and TeaVM
-for future publication on Yandex Games. The current screen lets you move
-an orange marker by clicking or tapping the board.
+for future publication on Yandex Games. Move tiles with arrow keys, WASD,
+or swipes on the board.
 
 Install JDK 21, then build and verify the game:
 

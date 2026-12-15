@@ -4,6 +4,8 @@
  */
 package distribution;
 
+import com.badlogic.gdx.Files.FileType;
+import com.github.xpenatan.gdx.teavm.backends.shared.config.AssetFileHandle;
 import com.github.xpenatan.gdx.teavm.backends.shared.config.builder.TeaBuilder;
 import com.github.xpenatan.gdx.teavm.backends.web.config.backend.WebBackend;
 import game.Web;
@@ -43,6 +45,7 @@ public final class Browser implements Runnable {
     @Override
     public void run() {
         new TeaBuilder(new WebBackend().setGenerateIndexHtml(false))
+            .addAssets(new AssetFileHandle("com/badlogic/gdx/utils", FileType.Classpath))
             .setMainClass(Web.class.getName())
             .setOutputName("app")
             .setOptimizationLevel(TeaVMOptimizationLevel.ADVANCED)
