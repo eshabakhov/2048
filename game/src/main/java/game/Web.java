@@ -6,6 +6,8 @@ package game;
 
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplication;
 import com.github.xpenatan.gdx.teavm.backends.web.WebApplicationConfiguration;
+import java.util.Collections;
+import java.util.Random;
 
 /**
  * Starts the game in the HTML canvas. TeaVM invokes Web.main on page load.
@@ -30,7 +32,10 @@ public final class Web implements Runnable {
 
     @Override
     public void run() {
-        new WebApplication(new Board(), this.config);
+        new WebApplication(
+            new Board(new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt).begin()),
+            this.config
+        );
     }
 
     /**

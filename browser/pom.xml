@@ -9,6 +9,11 @@
   <artifactId>browser</artifactId>
   <dependencies>
     <dependency>
+      <groupId>com.badlogicgames.gdx</groupId>
+      <artifactId>gdx</artifactId>
+      <version>1.14.2</version>
+    </dependency>
+    <dependency>
       <groupId>com.github.eshabakhov</groupId>
       <artifactId>game</artifactId>
       <version>${project.version}</version>
@@ -50,9 +55,15 @@
                   <classpath refid="maven.runtime.classpath"/>
                   <arg value="${stage}"/>
                 </java>
+                <checksum file="${stage}/webapp/app.js" algorithm="SHA-256" property="digest"/>
+                <copy file="${project.build.outputDirectory}/web/index.html" tofile="${stage}/webapp/index.html" encoding="UTF-8">
+                  <filterchain>
+                    <replacestring from="src=&quot;app.js&quot;" to="src=&quot;app.js?v=${digest}&quot;"/>
+                  </filterchain>
+                </copy>
                 <zip destfile="${game.archive}" duplicate="fail">
                   <fileset dir="${stage}/webapp" excludes="WEB-INF/**"/>
-                  <fileset dir="${project.build.outputDirectory}/web"/>
+                  <fileset dir="${project.build.outputDirectory}/web" excludes="index.html"/>
                 </zip>
               </target>
             </configuration>
@@ -65,6 +76,17 @@
             </goals>
             <configuration>
               <target>
+                <checksum file="${project.build.directory}/browser/webapp/app.js" algorithm="SHA-256" property="digest"/>
+                <loadresource property="page">
+                  <zipentry zipfile="${game.archive}" name="index.html"/>
+                </loadresource>
+                <fail message="The page does not identify its compiled script">
+                  <condition>
+                    <not>
+                      <contains string="${page}" substring="src=&quot;app.js?v=${digest}&quot;"/>
+                    </not>
+                  </condition>
+                </fail>
                 <fail message="The archive must contain a single index.html at its root">
                   <condition>
                     <not>
