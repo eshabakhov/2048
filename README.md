@@ -1,3 +1,4 @@
+[![mvn](https://github.com/eshabakhov/2048/actions/workflows/mvn.yml/badge.svg)](https://github.com/eshabakhov/2048/actions/workflows/mvn.yml)
 [![Java](https://img.shields.io/badge/Java-21-blue.svg)](https://jdk.java.net/java-se-ri/21)
 [![Qulice](https://img.shields.io/badge/Qulice-0.36.0-blue.svg)](pom.xml)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)

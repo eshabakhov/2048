@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Eset
+# SPDX-License-Identifier: MIT
+---
+name: actionlint
+'on':
+  push:
+    paths:
+      - '.github/**'
+  pull_request:
+    paths:
+      - '.github/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: actionlint-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: reviewdog/action-actionlint@v1.85.1
+        with:
+          reporter: local
+          filter_mode: nofilter
+          fail_level: error
