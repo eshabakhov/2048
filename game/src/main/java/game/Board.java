@@ -23,7 +23,7 @@ final class Board implements ApplicationListener, Runnable {
     /**
      * Current immutable game snapshot.
      */
-    private final Match match;
+    private final Animation match;
 
     /**
      * Input state for the current screen.
@@ -40,7 +40,7 @@ final class Board implements ApplicationListener, Runnable {
      *
      * @param match Initial session
      */
-    Board(final Match match) {
+    Board(final Animation match) {
         this.match = match;
         this.controls = new Controls(match, 24);
     }
@@ -58,23 +58,28 @@ final class Board implements ApplicationListener, Runnable {
 
     @Override
     public void resize(final int width, final int height) {
+        this.controls.run();
+        this.match.finish();
         this.canvas.resize(width, height);
     }
 
     @Override
     public void render() {
         ScreenUtils.clear(0.13f, 0.18f, 0.17f, 1f);
-        this.match.display(this.canvas);
+        this.match.update(Gdx.graphics.getDeltaTime());
+        this.match.frame(this.canvas);
     }
 
     @Override
     public void pause() {
         this.controls.run();
+        this.match.finish();
     }
 
     @Override
     public void resume() {
         this.controls.run();
+        this.match.finish();
     }
 
     @Override

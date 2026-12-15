@@ -12,6 +12,11 @@ and restart. Reloading restores the board, scores, and victory state. Restarting
 keeps the best score. Missing, invalid, or unsupported saves start a fresh game;
 if browser storage is unavailable or full, play can continue without saving.
 
+Tiles slide into place, merged tiles pulse, and the new tile then grows into view.
+Movement commands received during an animation are ignored. Restart takes effect
+immediately. Switching tabs or resizing finishes the visual transition while
+preserving the completed move and its saved score.
+
 Install JDK 21, then build and verify the game:
 
 ```sh

@@ -55,35 +55,15 @@ final class Grid implements Play {
 
     @Override
     public Play move(final Direction direction) {
-        final List<Integer> result = new ArrayList<>(Collections.nCopies(16, 0));
-        long points = this.score;
-        for (int line = 0; line < 4; ++line) {
-            final List<Integer> compact = new ArrayList<>(4);
-            for (int cell = 0; cell < 4; ++cell) {
-                final int value = this.tiles.get(direction.index(line, cell));
-                if (value != 0) {
-                    compact.add(value);
+        return new Slide(this.tiles, direction).apply(
+            (result, points) -> {
+                Play next = this;
+                if (!result.equals(this.tiles)) {
+                    next = new Grid(result, Math.addExact(this.score, points), this.random).spawn();
                 }
+                return next;
             }
-            int target = 0;
-            int cell = 0;
-            while (cell < compact.size()) {
-                int value = compact.get(cell);
-                if (cell + 1 < compact.size() && value == compact.get(cell + 1)) {
-                    value = Math.multiplyExact(value, 2);
-                    points = Math.addExact(points, value);
-                    ++cell;
-                }
-                result.set(direction.index(line, target), value);
-                ++target;
-                ++cell;
-            }
-        }
-        Play next = this;
-        if (!result.equals(this.tiles)) {
-            next = new Grid(result, points, this.random).spawn();
-        }
-        return next;
+        );
     }
 
     @Override

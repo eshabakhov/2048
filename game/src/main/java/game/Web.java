@@ -44,26 +44,32 @@ public final class Web implements Runnable {
             document.getElementById("score").setTextContent(Long.toString(score));
             document.getElementById("best").setTextContent(Long.toString(best));
         };
-        final Match match = saves.get().map(
-            snapshot -> snapshot.restore(new Random()::nextInt, totals, new Notice(document), saves)
-        ).orElseGet(
-            () -> {
-                final Match fresh = new Session(
-                    new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt),
-                    0L, totals, new Progress(new Notice(document)), saves
-                );
-                fresh.run();
-                return fresh;
-            }
+        final Announcements messages = new Announcements(new Notice(document));
+        final Animation animation = new Animation(
+            saves.get().map(
+                snapshot -> snapshot.restore(new Random()::nextInt, totals, messages, saves)
+            ).orElseGet(
+                () -> {
+                    final Match fresh = new Session(
+                        new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt),
+                        0L, totals, new Progress(messages), saves
+                    );
+                    fresh.run();
+                    return fresh;
+                }
+            ),
+            messages
         );
-        final Board board = new Board(match);
+        final Board board = new Board(animation);
+        messages.run();
         new WebApplication(board, this.config);
+        document.addEventListener("visibilitychange", event -> board.pause());
         document.getElementById("restart").addEventListener("click", event -> board.run());
         document.getElementById("again").addEventListener("click", event -> board.run());
         document.getElementById("continue").addEventListener(
             "click", event -> {
                 board.resume();
-                match.resume();
+                animation.resume();
             }
         );
     }
