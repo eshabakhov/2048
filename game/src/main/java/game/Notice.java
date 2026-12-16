@@ -36,18 +36,22 @@ final class Notice implements BiConsumer<State, Long> {
             this.document.getElementById("game").removeAttribute("aria-hidden");
             this.document.getElementById("board").focus();
         } else {
-            String title = "Game over";
+            String title = this.document.getBody().getAttribute("data-lost");
             this.document.getElementById("continue").setAttribute("hidden", "");
             if (state == State.WON) {
-                title = "You reached 2048!";
+                title = this.document.getBody().getAttribute("data-won");
                 this.document.getElementById("continue").removeAttribute("hidden");
             }
             this.document.getElementById("message").setTextContent(title);
-            this.document.getElementById("final").setTextContent(String.format("Score %d", score));
+            this.document.getElementById("final").setTextContent(
+                String.format(this.document.getBody().getAttribute("data-final"), score)
+            );
             this.document.getElementById("game").setAttribute("inert", "");
             this.document.getElementById("game").setAttribute("aria-hidden", "true");
             this.document.getElementById("result").removeAttribute("hidden");
             this.document.getElementById("again").focus();
         }
+        this.document.getBody().setAttribute("data-phase", state.name());
+        new Signal("game-phase").run();
     }
 }

@@ -56,9 +56,11 @@
                   <arg value="${stage}"/>
                 </java>
                 <checksum file="${stage}/webapp/app.js" algorithm="SHA-256" property="digest"/>
+                <checksum file="${project.build.outputDirectory}/web/platform.js" algorithm="SHA-256" property="platform.digest"/>
                 <copy file="${project.build.outputDirectory}/web/index.html" tofile="${stage}/webapp/index.html" encoding="UTF-8">
                   <filterchain>
                     <replacestring from="src=&quot;app.js&quot;" to="src=&quot;app.js?v=${digest}&quot;"/>
+                    <replacestring from="src=&quot;platform.js&quot;" to="src=&quot;platform.js?v=${platform.digest}&quot;"/>
                   </filterchain>
                 </copy>
                 <zip destfile="${game.archive}" duplicate="fail">
@@ -77,6 +79,7 @@
             <configuration>
               <target>
                 <checksum file="${project.build.directory}/browser/webapp/app.js" algorithm="SHA-256" property="digest"/>
+                <checksum file="${project.build.outputDirectory}/web/platform.js" algorithm="SHA-256" property="platform.digest"/>
                 <loadresource property="page">
                   <zipentry zipfile="${game.archive}" name="index.html"/>
                 </loadresource>
@@ -85,6 +88,23 @@
                     <not>
                       <contains string="${page}" substring="src=&quot;app.js?v=${digest}&quot;"/>
                     </not>
+                  </condition>
+                </fail>
+                <fail message="The page does not identify its platform adapter">
+                  <condition>
+                    <not>
+                      <contains string="${page}" substring="src=&quot;platform.js?v=${platform.digest}&quot;"/>
+                    </not>
+                  </condition>
+                </fail>
+                <fail message="The archive is missing the platform adapter">
+                  <condition>
+                    <resourcecount count="0">
+                      <restrict>
+                        <zipfileset src="${game.archive}" includes="platform.js"/>
+                        <size size="0" when="greater"/>
+                      </restrict>
+                    </resourcecount>
                   </condition>
                 </fail>
                 <fail message="The archive must contain a single index.html at its root">

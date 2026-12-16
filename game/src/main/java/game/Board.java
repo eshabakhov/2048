@@ -36,13 +36,29 @@ final class Board implements ApplicationListener, Runnable {
     private Canvas canvas;
 
     /**
+     * First-frame readiness notification.
+     */
+    private Runnable ready;
+
+    /**
      * Encapsulates a game prepared for interaction.
      *
      * @param match Initial session
      */
     Board(final Animation match) {
+        this(match, () -> { });
+    }
+
+    /**
+     * Encapsulates a game and its first interactive frame notification.
+     *
+     * @param match Initial session
+     * @param ready First interactive frame notification
+     */
+    Board(final Animation match, final Runnable ready) {
         this.match = match;
         this.controls = new Controls(match, 24);
+        this.ready = ready;
     }
 
     @Override
@@ -68,6 +84,8 @@ final class Board implements ApplicationListener, Runnable {
         ScreenUtils.clear(0.13f, 0.18f, 0.17f, 1f);
         this.match.update(Gdx.graphics.getDeltaTime());
         this.match.frame(this.canvas);
+        this.ready.run();
+        this.ready = () -> { };
     }
 
     @Override

@@ -10,6 +10,11 @@
   <dependencies>
     <dependency>
       <groupId>org.teavm</groupId>
+      <artifactId>teavm-jso</artifactId>
+      <version>0.15.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.teavm</groupId>
       <artifactId>teavm-jso-apis</artifactId>
       <version>0.15.0</version>
     </dependency>
