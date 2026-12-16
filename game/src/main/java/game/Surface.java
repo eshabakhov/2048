@@ -4,7 +4,7 @@
  */
 package game;
 
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.DistanceFieldFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -31,7 +31,7 @@ final class Surface implements Canvas {
     /**
      * Tile font.
      */
-    private final BitmapFont font;
+    private final DistanceFieldFont font;
 
     /**
      * Encapsulates resources created after the graphics context is ready.
@@ -40,7 +40,7 @@ final class Surface implements Canvas {
      * @param batch Text batch
      * @param font Tile font
      */
-    Surface(final ShapeRenderer shapes, final SpriteBatch batch, final BitmapFont font) {
+    Surface(final ShapeRenderer shapes, final SpriteBatch batch, final DistanceFieldFont font) {
         this.shapes = shapes;
         this.batch = batch;
         this.font = font;
@@ -52,6 +52,8 @@ final class Surface implements Canvas {
         this.shapes.setProjectionMatrix(projection);
         this.batch.setProjectionMatrix(projection);
         this.font.getData().setScale(1f);
+        this.font.setDistanceFieldSmoothing(8f * width / 640f);
+        this.font.setUseIntegerPositions(false);
     }
 
     @Override
@@ -67,18 +69,9 @@ final class Surface implements Canvas {
         }
         this.shapes.end();
         this.batch.begin();
+        final Caption captions = new Caption(this.font);
         for (final Tile tile : tiles) {
-            final String text = Integer.toString(tile.value());
-            this.font.getData().setScale(1f);
-            final GlyphLayout measure = new GlyphLayout(this.font, text);
-            this.font.getData().setScale(
-                new Scale(tile.size() * 0.8f, tile.size() / 35f).apply(measure.width)
-            );
-            final GlyphLayout label = new GlyphLayout(this.font, text);
-            this.font.setColor(0.08f, 0.14f, 0.12f, 1f);
-            if (tile.value() > 2048) {
-                this.font.setColor(0.97f, 0.96f, 0.92f, 1f);
-            }
+            final GlyphLayout label = captions.apply(tile);
             this.font.draw(
                 this.batch, label,
                 tile.left() + (tile.size() - label.width) / 2,
@@ -91,6 +84,7 @@ final class Surface implements Canvas {
     @Override
     public void dispose() {
         this.font.dispose();
+        this.batch.getShader().dispose();
         this.batch.dispose();
         this.shapes.dispose();
     }
