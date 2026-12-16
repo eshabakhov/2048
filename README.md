@@ -17,6 +17,9 @@ Movement commands received during an animation are ignored. Restart takes effect
 immediately. Switching tabs or resizing finishes the visual transition while
 preserving the completed move and its saved score.
 
+The Yandex Games SDK selects the Russian or English interface automatically.
+Local loopback and private-network servers work without the SDK.
+
 Install JDK 21, then build and verify the game:
 
 ```sh
@@ -43,4 +46,8 @@ while developing:
 
 Before submitting a pull request, run `./mvnw verify` to execute tests,
 Qulice, and archive checks. Describe the change and how you tested it
-in the pull request.
+in the pull request. With Node.js 24, also run the SDK boundary tests:
+
+```sh
+node browser/src/test/js/platform.test.cjs
+```

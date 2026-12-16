@@ -46,24 +46,27 @@ public final class Web implements Runnable {
         };
         final Announcements messages = new Announcements(new Notice(document));
         final Animation animation = new Animation(
-            saves.get().map(
-                snapshot -> snapshot.restore(new Random()::nextInt, totals, messages, saves)
-            ).orElseGet(
-                () -> {
-                    final Match fresh = new Session(
-                        new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt),
-                        0L, totals, new Progress(messages), saves
-                    );
-                    fresh.run();
-                    return fresh;
-                }
-            ),
-            messages
+            new Guard(
+                saves.get().map(
+                    snapshot -> snapshot.restore(new Random()::nextInt, totals, messages, saves)
+                ).orElseGet(
+                    () -> {
+                        final Match fresh = new Session(
+                            new Grid(Collections.nCopies(16, 0), 0L, new Random()::nextInt),
+                            0L, totals, new Progress(messages), saves
+                        );
+                        fresh.run();
+                        return fresh;
+                    }
+                ),
+                () -> !document.getBody().hasAttribute("data-paused")
+            ), messages
         );
-        final Board board = new Board(animation);
+        final Board board = new Board(animation, new Signal("game-ready"));
         messages.run();
         new WebApplication(board, this.config);
-        document.addEventListener("visibilitychange", event -> board.pause());
+        document.addEventListener("game-pause", event -> board.pause());
+        document.addEventListener("game-resume", event -> board.resume());
         document.getElementById("restart").addEventListener("click", event -> board.run());
         document.getElementById("again").addEventListener("click", event -> board.run());
         document.getElementById("continue").addEventListener(
