@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 
 /**
  * Keyboard and swipe controls, for example new Controls(game::move, 24).
@@ -29,7 +30,7 @@ final class Controls implements InputProcessor, Runnable {
     /**
      * Minimum distance along the dominant axis.
      */
-    private final int distance;
+    private final IntSupplier distance;
 
     /**
      * Currently held keyboard buttons.
@@ -48,6 +49,16 @@ final class Controls implements InputProcessor, Runnable {
      * @param distance Minimum swipe distance
      */
     Controls(final Consumer<Direction> moves, final int distance) {
+        this(moves, () -> distance);
+    }
+
+    /**
+     * Encapsulates a threshold that follows the current drawing buffer resolution.
+     *
+     * @param moves Move destination
+     * @param distance Minimum swipe distance in current pointer units
+     */
+    Controls(final Consumer<Direction> moves, final IntSupplier distance) {
         this.moves = moves;
         this.distance = distance;
         this.held = new HashSet<>(8);
@@ -156,7 +167,7 @@ final class Controls implements InputProcessor, Runnable {
         } else if (vertical < 0) {
             direction = Direction.UP;
         }
-        if (Math.max(Math.abs(horizontal), Math.abs(vertical)) >= this.distance) {
+        if (Math.max(Math.abs(horizontal), Math.abs(vertical)) >= this.distance.getAsInt()) {
             this.moves.accept(direction);
         }
     }

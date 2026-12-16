@@ -57,10 +57,12 @@
                 </java>
                 <checksum file="${stage}/webapp/app.js" algorithm="SHA-256" property="digest"/>
                 <checksum file="${project.build.outputDirectory}/web/platform.js" algorithm="SHA-256" property="platform.digest"/>
+                <checksum file="${project.build.outputDirectory}/web/raster.js" algorithm="SHA-256" property="raster.digest"/>
                 <copy file="${project.build.outputDirectory}/web/index.html" tofile="${stage}/webapp/index.html" encoding="UTF-8">
                   <filterchain>
                     <replacestring from="src=&quot;app.js&quot;" to="src=&quot;app.js?v=${digest}&quot;"/>
                     <replacestring from="src=&quot;platform.js&quot;" to="src=&quot;platform.js?v=${platform.digest}&quot;"/>
+                    <replacestring from="src=&quot;raster.js&quot;" to="src=&quot;raster.js?v=${raster.digest}&quot;"/>
                   </filterchain>
                 </copy>
                 <zip destfile="${game.archive}" duplicate="fail">
@@ -80,6 +82,7 @@
               <target>
                 <checksum file="${project.build.directory}/browser/webapp/app.js" algorithm="SHA-256" property="digest"/>
                 <checksum file="${project.build.outputDirectory}/web/platform.js" algorithm="SHA-256" property="platform.digest"/>
+                <checksum file="${project.build.outputDirectory}/web/raster.js" algorithm="SHA-256" property="raster.digest"/>
                 <loadresource property="page">
                   <zipentry zipfile="${game.archive}" name="index.html"/>
                 </loadresource>
@@ -94,6 +97,25 @@
                   <condition>
                     <not>
                       <contains string="${page}" substring="src=&quot;platform.js?v=${platform.digest}&quot;"/>
+                    </not>
+                  </condition>
+                </fail>
+                <fail message="The page does not identify its resolution adapter">
+                  <condition>
+                    <not>
+                      <contains string="${page}" substring="src=&quot;raster.js?v=${raster.digest}&quot;"/>
+                    </not>
+                  </condition>
+                </fail>
+                <fail message="The archive is missing its scalable digit font">
+                  <condition>
+                    <not>
+                      <resourcecount count="3">
+                        <restrict>
+                          <zipfileset src="${game.archive}" includes="assets/fonts/digits.fnt,assets/fonts/digits.png,assets/fonts/LICENSE.txt"/>
+                          <size size="0" when="greater"/>
+                        </restrict>
+                      </resourcecount>
                     </not>
                   </condition>
                 </fail>

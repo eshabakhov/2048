@@ -7,7 +7,7 @@ package game;
 import com.badlogic.gdx.ApplicationListener;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.DistanceFieldFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.ScreenUtils;
@@ -57,7 +57,9 @@ final class Board implements ApplicationListener, Runnable {
      */
     Board(final Animation match, final Runnable ready) {
         this.match = match;
-        this.controls = new Controls(match, 24);
+        this.controls = new Controls(
+            match, () -> Math.max(1, Math.round(24f * Gdx.graphics.getWidth() / 640f))
+        );
         this.ready = ready;
     }
 
@@ -69,7 +71,11 @@ final class Board implements ApplicationListener, Runnable {
         )) {
             Gdx.input.setCatchKey(key, true);
         }
-        this.canvas = new Surface(new ShapeRenderer(), new SpriteBatch(), new BitmapFont(true));
+        this.canvas = new Surface(
+            new ShapeRenderer(),
+            new SpriteBatch(128, DistanceFieldFont.createDistanceFieldShader()),
+            new DistanceFieldFont(Gdx.files.internal("fonts/digits.fnt"), true)
+        );
     }
 
     @Override

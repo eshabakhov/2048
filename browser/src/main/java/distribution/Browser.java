@@ -45,7 +45,7 @@ public final class Browser implements Runnable {
     @Override
     public void run() {
         new TeaBuilder(new WebBackend().setGenerateIndexHtml(false))
-            .addAssets(new AssetFileHandle("com/badlogic/gdx/utils", FileType.Classpath))
+            .addAssets(new AssetFileHandle("fonts", FileType.Classpath))
             .setMainClass(Web.class.getName())
             .setOutputName("app")
             .setOptimizationLevel(TeaVMOptimizationLevel.ADVANCED)

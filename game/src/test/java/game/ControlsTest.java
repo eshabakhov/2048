@@ -268,4 +268,19 @@ final class ControlsTest {
         new Controls(actual::add, 24).keyTyped('Ж');
         MatcherAssert.assertThat("Typing text moved the board", actual, Matchers.empty());
     }
+
+    /**
+     * Preserves the logical swipe threshold when physical pixels increase.
+     */
+    @Test
+    @DisplayName("Dense screens ignore gestures shorter than the scaled threshold")
+    void density() {
+        final List<Direction> actual = new ArrayList<>(1);
+        final Controls controls = new Controls(actual::add, () -> 73);
+        controls.touchDown(173, 257, 0, Input.Buttons.LEFT);
+        controls.touchUp(221, 257, 0, Input.Buttons.LEFT);
+        MatcherAssert.assertThat(
+            "A short gesture moved the board on a dense screen", actual, Matchers.empty()
+        );
+    }
 }

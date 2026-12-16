@@ -46,8 +46,9 @@ while developing:
 
 Before submitting a pull request, run `./mvnw verify` to execute tests,
 Qulice, and archive checks. Describe the change and how you tested it
-in the pull request. With Node.js 24, also run the SDK boundary tests:
+in the pull request. With Node.js 24, also run the browser boundary tests:
 
 ```sh
 node browser/src/test/js/platform.test.cjs
+node browser/src/test/js/raster.test.cjs
 ```
